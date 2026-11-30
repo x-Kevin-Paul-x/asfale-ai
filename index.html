@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asfale AI — Biosecurity</title>
+  <meta
+    name="description"
+    content="A student team in Bristol working on the safety side of AI protein design."
+  />
+
+  <!-- Editorial & Scientific Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Subtle organic paper grain overlay -->
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- Top Navigation -->
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a href="#top" class="brand" aria-label="Asfale AI Home">
+        <svg
+          class="brand-helix"
+          viewBox="0 0 28 42"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <path
+            class="helix-strand strand-a"
+            d="M7 3C7 10.5 21 12.5 21 21C21 29.5 7 31.5 7 39"
+            stroke="currentColor"
+            stroke-width="1.35"
+            stroke-linecap="round"
+          />
+          <path
+            class="helix-strand strand-b"
+            d="M21 3C21 10.5 7 12.5 7 21C7 29.5 21 31.5 21 39"
+            stroke="currentColor"
+            stroke-width="1.35"
+            stroke-linecap="round"
+          />
+          <line class="helix-rung" x1="8.5" y1="7.5" x2="19.5" y2="7.5" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" />
+          <line class="helix-rung" x1="10.5" y1="12.5" x2="17.5" y2="12.5" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" />
+          <line class="helix-rung" x1="10.5" y1="29.5" x2="17.5" y2="29.5" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" />
+          <line class="helix-rung" x1="8.5" y1="34.5" x2="19.5" y2="34.5" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" />
+        </svg>
+        <span class="brand-name">Asfale AI</span>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-tagline">BIOSECURITY</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="#focus" class="nav-link">Focus</a>
+        <a href="#team" class="nav-link">Team</a>
+        <a href="#contact" class="nav-link">Contact</a>
+
+        <button type="button" class="btn btn-primary btn-nav" data-open-modal>
+          <span>Get in touch</span>
+          <span class="arrow-swap" aria-hidden="true">
+            <svg class="arrow-icon arrow-primary" viewBox="0 0 14 14" fill="none">
+              <path d="M3.5 10.5L10.5 3.5M10.5 3.5H5M10.5 3.5V9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <svg class="arrow-icon arrow-secondary" viewBox="0 0 14 14" fill="none">
+              <path d="M3.5 10.5L10.5 3.5M10.5 3.5H5M10.5 3.5V9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+        </button>
+      </nav>
+
+      <!-- Mobile menu toggle -->
+      <button
+        type="button"
+        class="mobile-toggle"
+        id="mobileToggle"
+        aria-label="Toggle Menu"
+        aria-expanded="false"
+      >
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div class="mobile-drawer" id="mobileDrawer" hidden>
+      <a href="#focus" class="mobile-link">Focus</a>
+      <a href="#team" class="mobile-link">Team</a>
+      <a href="#contact" class="mobile-link">Contact</a>
+      <button type="button" class="btn btn-primary mobile-cta" data-open-modal>
+        <span>Get in touch</span>
+        <svg class="arrow-icon" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path d="M3.5 10.5L10.5 3.5M10.5 3.5H5M10.5 3.5V9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ==================== HERO SECTION ==================== -->
+    <section class="hero" id="hero" aria-label="Asfale AI — Biosecurity">
+      <!-- Ambient molecular dust canvas behind the artwork -->
+      <canvas class="ambient-canvas" id="ambientCanvas" aria-hidden="true"></canvas>
+
+      <!-- Aspect-locked Hero Artwork Stage -->
+      <div class="hero-stage-wrapper" id="heroStageWrapper" aria-hidden="true">
+        <div class="hero-stage" id="heroStage">
+          <!-- Precision SVG Reticle centered on exact fingertip midpoint (865.5, 445.5), layered BEHIND hands & protein -->
+          <svg
+            class="reticle-overlay"
+            viewBox="0 0 1672 941"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              <radialGradient id="tipFadeGrad">
+                <stop offset="0%" stop-color="black" stop-opacity="0.92" />
+                <stop offset="60%" stop-color="black" stop-opacity="0.55" />
+                <stop offset="100%" stop-color="black" stop-opacity="0" />
+              </radialGradient>
+              <mask id="reticleFadeMask" maskUnits="userSpaceOnUse" x="-400" y="-400" width="800" height="800">
+                <rect x="-400" y="-400" width="800" height="800" fill="white" />
+                <circle cx="-176.5" cy="-96.5" r="78" fill="url(#tipFadeGrad)" />
+                <circle cx="176.5" cy="96.5" r="78" fill="url(#tipFadeGrad)" />
+              </mask>
+            </defs>
+
+            <g class="reticle-group" transform="translate(865.5, 445.5)">
+              <!-- Primary static hairline circular reticle + 4 cardinal ticks -->
+              <g mask="url(#reticleFadeMask)">
+                <circle
+                  r="242"
+                  stroke="#1A3B2D"
+                  stroke-width="1.15"
+                  opacity="0.52"
+                />
+                <line x1="0" y1="-270" x2="0" y2="-218" stroke="#1A3B2D" stroke-width="1.15" opacity="0.62" />
+                <line x1="0" y1="218" x2="0" y2="270" stroke="#1A3B2D" stroke-width="1.15" opacity="0.62" />
+                <line x1="-270" y1="0" x2="-218" y2="0" stroke="#1A3B2D" stroke-width="1.15" opacity="0.62" />
+                <line x1="218" y1="0" x2="270" y2="0" stroke="#1A3B2D" stroke-width="1.15" opacity="0.62" />
+              </g>
+
+              <!-- Expanding gentle pulse rings -->
+              <circle class="scan-pulse scan-pulse-1" r="136" />
+              <circle class="scan-pulse scan-pulse-2" r="136" />
+
+              <!-- Ultra-fine rotating outer vernier scale -->
+              <g class="reticle-spin-slow">
+                <circle
+                  class="reticle-dashed-ring"
+                  r="252"
+                  stroke="#133B2A"
+                  stroke-width="0.9"
+                  stroke-dasharray="2 11"
+                  opacity="0.28"
+                />
+                <path
+                  d="M 0 -264 A 264 264 0 0 1 110 -239"
+                  stroke="#133B2A"
+                  stroke-width="1.1"
+                  stroke-linecap="round"
+                  opacity="0.32"
+                />
+                <path
+                  d="M 0 264 A 264 264 0 0 1 -110 239"
+                  stroke="#133B2A"
+                  stroke-width="1.1"
+                  stroke-linecap="round"
+                  opacity="0.32"
+                />
+              </g>
+
+              <!-- Counter-rotating inner sweep arc -->
+              <g class="reticle-spin-reverse">
+                <path
+                  d="M 173 -153 A 231 231 0 0 1 220 71"
+                  stroke="#133B2A"
+                  stroke-width="1.2"
+                  stroke-linecap="round"
+                  opacity="0.36"
+                />
+                <circle cx="173" cy="-153" r="2.2" fill="#133B2A" opacity="0.52" />
+              </g>
+
+              <!-- Hover-revealed minimal stealth callouts -->
+              <g class="reticle-telemetry" id="reticleTelemetry">
+                <line x1="181" y1="-169" x2="224" y2="-212" stroke="#133B2A" stroke-width="0.85" opacity="0.48" />
+                <line x1="224" y1="-212" x2="360" y2="-212" stroke="#133B2A" stroke-width="0.85" opacity="0.48" />
+                <circle cx="181" cy="-169" r="2.4" fill="#133B2A" />
+                <text x="230" y="-220" class="telemetry-label">BIOSECURITY</text>
+                <text x="230" y="-197" class="telemetry-sub">AI PROTEIN DESIGN</text>
+
+                <line x1="245" y1="-44" x2="284" y2="-44" stroke="#133B2A" stroke-width="0.85" opacity="0.48" />
+                <line x1="284" y1="-44" x2="424" y2="-44" stroke="#133B2A" stroke-width="0.85" opacity="0.48" />
+                <circle cx="245" cy="-44" r="2.4" fill="#133B2A" />
+                <text x="290" y="-52" class="telemetry-label">IN DEVELOPMENT</text>
+                <text x="290" y="-29" class="telemetry-sub">BRISTOL, UK · MORE SOON</text>
+              </g>
+            </g>
+          </svg>
+
+          <!-- Hands Layer -->
+          <img
+            src="assets/hero-hands-only.png"
+            alt="Classical hand and gloved scientist hand reaching toward a floating protein structure"
+            class="hero-artwork"
+            draggable="false"
+          />
+
+          <!-- Custom Asfale AI Ribbon Protein Layer (equidistant between both fingertips, smoothly levitating) -->
+          <div class="hero-protein-anchor" id="heroProteinAnchor">
+            <div class="hero-protein-entrance">
+              <img
+                src="assets/asfale-protein-themed.png"
+                alt="Asfale AI 3D ribbon protein structure rendered in deep botanical forest green"
+                class="hero-protein"
+                id="heroProtein"
+                draggable="false"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive invisible hotspot over the protein reticle for hover inspection -->
+      <div class="protein-hotspot" id="proteinHotspot" aria-hidden="true"></div>
+
+      <!-- Hero Content Column -->
+      <div class="hero-content">
+        <p class="hero-eyebrow reveal-fade" style="--delay: 0.18s">
+          <span>BIOSECURITY</span>
+          <span class="dot" aria-hidden="true">&times;</span>
+          <span>AI PROTEIN DESIGN</span>
+        </p>
+
+        <h1 class="hero-title">
+          <span class="line-mask"><span class="line-inner" style="--delay: 0.26s">Are we ready</span></span>
+          <span class="line-mask"><span class="line-inner" style="--delay: 0.36s">for <em class="accent-italic">AI-designed</em></span></span>
+          <span class="line-mask"><span class="line-inner" style="--delay: 0.46s">proteins?</span></span>
+        </h1>
+
+        <p class="hero-subtitle reveal-fade" style="--delay: 0.58s">
+          A student team in Bristol working on the safety side of AI protein design.
+        </p>
+
+        <div class="hero-actions reveal-fade" style="--delay: 0.70s">
+          <button type="button" class="btn btn-primary btn-lg magnetic" data-open-modal>
+            <span>Get in touch</span>
+            <span class="arrow-swap" aria-hidden="true">
+              <svg class="arrow-icon arrow-primary" viewBox="0 0 14 14" fill="none">
+                <path d="M3.5 10.5L10.5 3.5M10.5 3.5H5M10.5 3.5V9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <svg class="arrow-icon arrow-secondary" viewBox="0 0 14 14" fill="none">
+                <path d="M3.5 10.5L10.5 3.5M10.5 3.5H5M10.5 3.5V9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </button>
+
+          <a href="#focus" class="btn btn-outline btn-lg magnetic">
+            <span>Our focus</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Bottom Scroll Cue -->
+      <a href="#focus" class="scroll-cue reveal-fade" style="--delay: 0.90s" aria-label="Scroll to explore">
+        <span class="scroll-label">SCROLL TO EXPLORE</span>
+        <svg class="scroll-arrow" viewBox="0 0 16 26" fill="none" aria-hidden="true">
+          <line x1="8" y1="1" x2="8" y2="23" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+          <path d="M3 18.5L8 23.5L13 18.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+    </section>
+
+    <!-- ==================== OUR FOCUS SECTION ==================== -->
+    <section class="section focus-section" id="focus">
+      <div class="container">
+        <div class="editorial-statement scroll-reveal">
+          <p class="section-eyebrow">OUR FOCUS</p>
+          <h2 class="statement-quote">
+            Proteins can now be <em>designed</em>, not just discovered. That is a gift for
+            medicine, and a <em>new question</em> for biosecurity. We are working on the
+            answer, and we will share more soon.
+          </h2>
+          <p class="statement-sub">
+            Biosecurity for a world where proteins are designed, not just discovered.
+          </p>
+        </div>
+
+        <div class="pillars-grid">
+          <article class="pillar-card scroll-reveal" style="--stagger: 0ms">
+            <div class="pillar-meta">
+              <span class="pillar-index">01</span>
+              <span class="pillar-tag">DESIGN</span>
+            </div>
+            <h3 class="pillar-title">Designed, not discovered</h3>
+            <p class="pillar-body">
+              AI can now design proteins that never existed in nature.
+            </p>
+          </article>
+
+          <article class="pillar-card scroll-reveal" style="--stagger: 90ms">
+            <div class="pillar-meta">
+              <span class="pillar-index">02</span>
+              <span class="pillar-tag">SAFETY</span>
+            </div>
+            <h3 class="pillar-title">New power, new risk</h3>
+            <p class="pillar-body">
+              That is powerful for medicine, and it raises new questions about safety.
+            </p>
+          </article>
+
+          <article class="pillar-card scroll-reveal" style="--stagger: 180ms">
+            <div class="pillar-meta">
+              <span class="pillar-index">03</span>
+              <span class="pillar-tag">ANSWER</span>
+            </div>
+            <h3 class="pillar-title">Our answer</h3>
+            <p class="pillar-body">
+              We are working on the answer. More soon.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== THE TEAM SECTION ==================== -->
+    <section class="section team-section" id="team">
+      <div class="container">
+        <div class="section-header scroll-reveal">
+          <p class="section-eyebrow">THE TEAM</p>
+          <h2 class="section-title">Five people, <em>one question.</em></h2>
+        </div>
+
+        <ul class="team-list">
+          <li class="team-row scroll-reveal" style="--stagger: 0ms">
+            <span class="team-name">Fardeen [Surname]</span>
+            <span class="team-role">Business lead</span>
+            <a href="#" class="team-link" target="_blank" rel="noopener noreferrer">
+              LinkedIn <span aria-hidden="true">&nearr;</span>
+            </a>
+          </li>
+          <li class="team-row scroll-reveal" style="--stagger: 55ms">
+            <span class="team-name">Kevin Paul</span>
+            <span class="team-role">Pipeline</span>
+            <a href="#" class="team-link" target="_blank" rel="noopener noreferrer">
+              LinkedIn <span aria-hidden="true">&nearr;</span>
+            </a>
+          </li>
+          <li class="team-row scroll-reveal" style="--stagger: 110ms">
+            <span class="team-name">Yahya Abdunazarov</span>
+            <span class="team-role">Pipeline</span>
+            <a href="#" class="team-link" target="_blank" rel="noopener noreferrer">
+              LinkedIn <span aria-hidden="true">&nearr;</span>
+            </a>
+          </li>
+          <li class="team-row scroll-reveal" style="--stagger: 165ms">
+            <span class="team-name">Nandita Kammar</span>
+            <span class="team-role">Bioinformatics</span>
+            <a href="#" class="team-link" target="_blank" rel="noopener noreferrer">
+              LinkedIn <span aria-hidden="true">&nearr;</span>
+            </a>
+          </li>
+          <li class="team-row scroll-reveal" style="--stagger: 220ms">
+            <span class="team-name">Julia Cherian</span>
+            <span class="team-role">Bioinformatics</span>
+            <a href="#" class="team-link" target="_blank" rel="noopener noreferrer">
+              LinkedIn <span aria-hidden="true">&nearr;</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== CONTACT SECTION ==================== -->
+    <section class="section contact-section" id="contact">
+      <div class="container">
+        <div class="cta-banner scroll-reveal">
+          <p class="section-eyebrow">CONTACT</p>
+          <h2 class="cta-title">
+            Work in protein design or<br />
+            DNA synthesis? <em>Let's talk.</em>
+          </h2>
+          <p class="cta-body">
+            Write to <a href="mailto:hello@asfale.ai" class="inline-link">[YOUR EMAIL]</a> or find us on LinkedIn.
+          </p>
+          <div class="cta-actions">
+            <button type="button" class="btn btn-primary btn-lg magnetic" data-open-modal>
+              <span>Get in touch</span>
+              <span class="arrow-swap" aria-hidden="true">
+                <svg class="arrow-icon arrow-primary" viewBox="0 0 14 14" fill="none">
+                  <path d="M3.5 10.5L10.5 3.5M10.5 3.5H5M10.5 3.5V9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <svg class="arrow-icon arrow-secondary" viewBox="0 0 14 14" fill="none">
+                  <path d="M3.5 10.5L10.5 3.5M10.5 3.5H5M10.5 3.5V9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-name">Asfale AI</span>
+        <span class="footer-copy">&middot;&nbsp; Bristol, UK</span>
+      </div>
+      <div class="footer-links">
+        <a href="#focus">Focus</a>
+        <a href="#team">Team</a>
+        <a href="#contact">Contact</a>
+        <span class="footer-copy">&copy; 2026</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== GET IN TOUCH MODAL ==================== -->
+  <div class="modal-backdrop" id="accessModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="modalClose" aria-label="Close modal">
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+        </svg>
+      </button>
+
+      <div class="modal-form-view" id="modalFormView">
+        <p class="section-eyebrow">GET IN TOUCH</p>
+        <h2 class="modal-title" id="modalTitle">Say hello to <em>Asfale AI</em></h2>
+        <p class="modal-desc">
+          Work in protein design or DNA synthesis? We would like to hear from you.
+        </p>
+
+        <form id="accessForm" class="access-form" novalidate>
+          <div class="field">
+            <label for="fullName">Name</label>
+            <input type="text" id="fullName" name="fullName" placeholder="Your name" required />
+          </div>
+
+          <div class="field">
+            <label for="workEmail">Email</label>
+            <input type="email" id="workEmail" name="workEmail" placeholder="you@organization.org" required />
+          </div>
+
+          <div class="field">
+            <label for="orgType">Area of work</label>
+            <select id="orgType" name="orgType" required>
+              <option value="" disabled selected>Select an option</option>
+              <option value="protein-design">AI Protein Design</option>
+              <option value="synthesis">DNA Synthesis</option>
+              <option value="biosecurity">Biosecurity / Policy</option>
+              <option value="research">Academic Research</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">
+            <span>Send Note</span>
+            <svg class="arrow-icon" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M3.5 10.5L10.5 3.5M10.5 3.5H5M10.5 3.5V9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </form>
+      </div>
+
+      <div class="modal-success-view" id="modalSuccessView" hidden>
+        <div class="success-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.4" />
+            <path d="M8 12.3L10.7 15L16.2 9.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <h3 class="modal-title">Thank <em>you.</em></h3>
+        <p class="modal-desc">
+          We've received your note and will be in touch soon.
+        </p>
+        <button type="button" class="btn btn-outline" id="modalDoneBtn">Return to Page</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
