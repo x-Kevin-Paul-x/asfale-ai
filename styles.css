@@ -1140,7 +1140,8 @@ button {
 }
 
 .field input,
-.field select {
+.field select,
+.field textarea {
   width: 100%;
   padding: 0.75rem 0.95rem;
   border-radius: 10px;
@@ -1149,11 +1150,13 @@ button {
   font-family: var(--font-sans);
   font-size: 0.9rem;
   color: var(--ink-primary);
+  resize: vertical;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .field input:focus,
-.field select:focus {
+.field select:focus,
+.field textarea:focus {
   outline: none;
   border-color: var(--forest);
   box-shadow: 0 0 0 3px rgba(15, 54, 38, 0.12);

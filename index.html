@@ -192,16 +192,16 @@
               <!-- Hover-revealed minimal stealth callouts -->
               <g class="reticle-telemetry" id="reticleTelemetry">
                 <line x1="181" y1="-169" x2="224" y2="-212" stroke="#133B2A" stroke-width="0.85" opacity="0.48" />
-                <line x1="224" y1="-212" x2="360" y2="-212" stroke="#133B2A" stroke-width="0.85" opacity="0.48" />
+                <line x1="224" y1="-212" x2="342" y2="-212" stroke="#133B2A" stroke-width="0.85" opacity="0.48" />
                 <circle cx="181" cy="-169" r="2.4" fill="#133B2A" />
                 <text x="230" y="-220" class="telemetry-label">BIOSECURITY</text>
-                <text x="230" y="-197" class="telemetry-sub">AI PROTEIN DESIGN</text>
+                <text x="230" y="-197" class="telemetry-sub">BRISTOL, UK</text>
 
                 <line x1="245" y1="-44" x2="284" y2="-44" stroke="#133B2A" stroke-width="0.85" opacity="0.48" />
-                <line x1="284" y1="-44" x2="424" y2="-44" stroke="#133B2A" stroke-width="0.85" opacity="0.48" />
+                <line x1="284" y1="-44" x2="404" y2="-44" stroke="#133B2A" stroke-width="0.85" opacity="0.48" />
                 <circle cx="245" cy="-44" r="2.4" fill="#133B2A" />
                 <text x="290" y="-52" class="telemetry-label">IN DEVELOPMENT</text>
-                <text x="290" y="-29" class="telemetry-sub">BRISTOL, UK · MORE SOON</text>
+                <text x="290" y="-29" class="telemetry-sub">MORE SOON</text>
               </g>
             </g>
           </svg>
@@ -236,8 +236,6 @@
       <div class="hero-content">
         <p class="hero-eyebrow reveal-fade" style="--delay: 0.18s">
           <span>BIOSECURITY</span>
-          <span class="dot" aria-hidden="true">&times;</span>
-          <span>AI PROTEIN DESIGN</span>
         </p>
 
         <h1 class="hero-title">
@@ -298,7 +296,6 @@
           <article class="pillar-card scroll-reveal" style="--stagger: 0ms">
             <div class="pillar-meta">
               <span class="pillar-index">01</span>
-              <span class="pillar-tag">DESIGN</span>
             </div>
             <h3 class="pillar-title">Designed, not discovered</h3>
             <p class="pillar-body">
@@ -309,7 +306,6 @@
           <article class="pillar-card scroll-reveal" style="--stagger: 90ms">
             <div class="pillar-meta">
               <span class="pillar-index">02</span>
-              <span class="pillar-tag">SAFETY</span>
             </div>
             <h3 class="pillar-title">New power, new risk</h3>
             <p class="pillar-body">
@@ -320,7 +316,6 @@
           <article class="pillar-card scroll-reveal" style="--stagger: 180ms">
             <div class="pillar-meta">
               <span class="pillar-index">03</span>
-              <span class="pillar-tag">ANSWER</span>
             </div>
             <h3 class="pillar-title">Our answer</h3>
             <p class="pillar-body">
@@ -452,15 +447,8 @@
           </div>
 
           <div class="field">
-            <label for="orgType">Area of work</label>
-            <select id="orgType" name="orgType" required>
-              <option value="" disabled selected>Select an option</option>
-              <option value="protein-design">AI Protein Design</option>
-              <option value="synthesis">DNA Synthesis</option>
-              <option value="biosecurity">Biosecurity / Policy</option>
-              <option value="research">Academic Research</option>
-              <option value="other">Other</option>
-            </select>
+            <label for="message">Message</label>
+            <textarea id="message" name="message" rows="3" placeholder="Say hello..." required></textarea>
           </div>
 
           <button type="submit" class="btn btn-primary btn-full">
