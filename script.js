@@ -1,12 +1,144 @@
 /* ==========================================================================
-   Asfale AI — Silky Frame-Rate-Independent Motion & UI
+   Asfale AI — Silky Motion, Movable 3D Protein & URL-Synced Style Lab
    ========================================================================== */
 
 (() => {
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const root = document.documentElement;
 
   /* ------------------------------------------------------------------------
-     1. Header Scroll State & Mobile Navigation
+     1. Style Lab Variant Switcher + Shareable URL Query Params
+        Supports: ?theme=alabaster|sage|olive|seagreen
+                  ?lens=reticle|magnifier|none
+                  ?hands=on|off
+                  ?clean=1 (hides the Style Lab pill for clean demos)
+     ------------------------------------------------------------------------ */
+  const VALID_THEMES = ["alabaster", "sage", "olive", "seagreen"];
+  const VALID_LENSES = ["reticle", "magnifier", "none"];
+  const VALID_HANDS = ["on", "off"];
+
+  const styleLab = document.getElementById("styleLab");
+  const styleLabToggle = document.getElementById("styleLabToggle");
+  const styleLabPanel = document.getElementById("styleLabPanel");
+  const copyPresetBtn = document.getElementById("copyPresetBtn");
+
+  let particleRGBPrimary = "15, 54, 38";
+  let particleRGBSecondary = "88, 92, 86";
+
+  const refreshParticleColors = () => {
+    const styles = getComputedStyle(root);
+    particleRGBPrimary = styles.getPropertyValue("--particle-primary").trim() || "15, 54, 38";
+    particleRGBSecondary = styles.getPropertyValue("--particle-secondary").trim() || "88, 92, 86";
+  };
+
+  const syncLabChips = () => {
+    const theme = root.dataset.theme || "alabaster";
+    const lens = root.dataset.lens || "reticle";
+    const hands = root.dataset.hands || "on";
+
+    document.querySelectorAll("[data-set-theme]").forEach((btn) => {
+      btn.classList.toggle("is-active", btn.dataset.setTheme === theme);
+    });
+    document.querySelectorAll("[data-set-lens]").forEach((btn) => {
+      btn.classList.toggle("is-active", btn.dataset.setLens === lens);
+    });
+    document.querySelectorAll("[data-set-hands]").forEach((btn) => {
+      btn.classList.toggle("is-active", btn.dataset.setHands === hands);
+    });
+  };
+
+  const buildShareUrl = () => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("theme", root.dataset.theme || "alabaster");
+    url.searchParams.set("lens", root.dataset.lens || "reticle");
+    url.searchParams.set("hands", root.dataset.hands || "on");
+    url.searchParams.delete("clean");
+    return url.toString();
+  };
+
+  const pushStateQuietly = () => {
+    try {
+      window.history.replaceState(null, "", buildShareUrl());
+    } catch {
+      // Ignore if file:// protocol restricts replaceState
+    }
+  };
+
+  const applyInitialParams = () => {
+    const params = new URLSearchParams(window.location.search);
+    const t = params.get("theme");
+    const l = params.get("lens");
+    const h = params.get("hands");
+    const clean = params.get("clean");
+
+    if (t && VALID_THEMES.includes(t)) root.dataset.theme = t;
+    if (l && VALID_LENSES.includes(l)) root.dataset.lens = l;
+    if (h && VALID_HANDS.includes(h)) root.dataset.hands = h;
+    if (clean === "1" && styleLab) styleLab.hidden = true;
+
+    syncLabChips();
+    refreshParticleColors();
+  };
+
+  applyInitialParams();
+
+  if (styleLabToggle && styleLabPanel) {
+    styleLabToggle.addEventListener("click", () => {
+      const willOpen = styleLabPanel.hidden;
+      styleLabPanel.hidden = !willOpen;
+      styleLabToggle.setAttribute("aria-expanded", String(willOpen));
+    });
+
+    document.addEventListener("click", (e) => {
+      if (styleLab && !styleLab.contains(e.target) && !styleLabPanel.hidden) {
+        styleLabPanel.hidden = true;
+        styleLabToggle.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+
+  document.querySelectorAll("[data-set-theme]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      root.dataset.theme = btn.dataset.setTheme;
+      syncLabChips();
+      refreshParticleColors();
+      pushStateQuietly();
+    });
+  });
+
+  document.querySelectorAll("[data-set-lens]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      root.dataset.lens = btn.dataset.setLens;
+      syncLabChips();
+      pushStateQuietly();
+    });
+  });
+
+  document.querySelectorAll("[data-set-hands]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      root.dataset.hands = btn.dataset.setHands;
+      syncLabChips();
+      pushStateQuietly();
+    });
+  });
+
+  if (copyPresetBtn) {
+    copyPresetBtn.addEventListener("click", async () => {
+      const shareUrl = buildShareUrl();
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        copyPresetBtn.textContent = "Copied!";
+      } catch {
+        copyPresetBtn.textContent = "URL updated";
+      }
+      setTimeout(() => {
+        copyPresetBtn.textContent = "Copy share link";
+      }, 1800);
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     2. Header Scroll State & Mobile Navigation
      ------------------------------------------------------------------------ */
   const header = document.getElementById("siteHeader");
   const mobileToggle = document.getElementById("mobileToggle");
@@ -36,30 +168,94 @@
   }
 
   /* ------------------------------------------------------------------------
-     2. Unified Hero Motion Engine
-        - Frame-rate-independent exponential damping for mouse + scroll parallax
-        - Continuous dual-axis organic levitation on the ribbon protein
-        - Soft hover zoom when inspecting the reticle
+     3. Unified Hero Motion Engine + Touch/Mouse Draggable 3D Protein
+        - Drag the protein with mouse or finger (rubber-band elastic spring-back)
+        - Smooth 3D perspective tilt while moving
+        - Frame-rate-independent exponential damping for parallax & levitation
      ------------------------------------------------------------------------ */
   const hero = document.getElementById("hero");
   const heroStage = document.getElementById("heroStage");
   const heroProteinAnchor = document.getElementById("heroProteinAnchor");
   const heroProtein = document.getElementById("heroProtein");
-  const proteinHotspot = document.getElementById("proteinHotspot");
 
   let isHeroVisible = true;
   let isInspecting = false;
+  let isDragging = false;
 
-  if (hero && proteinHotspot) {
-    proteinHotspot.addEventListener("pointerenter", () => {
+  // Elastic drag displacement + spring velocity
+  let dragTargetX = 0;
+  let dragTargetY = 0;
+  let dragX = 0;
+  let dragY = 0;
+  let dragVelX = 0;
+  let dragVelY = 0;
+
+  let pointerStartX = 0;
+  let pointerStartY = 0;
+
+  const rubberBand = (val, limit) => {
+    const sign = Math.sign(val);
+    const abs = Math.abs(val);
+    return sign * (limit * (1 - Math.exp(-abs / (limit * 1.15))));
+  };
+
+  if (hero && heroProteinAnchor) {
+    heroProteinAnchor.addEventListener("pointerenter", (e) => {
+      if (e.pointerType === "mouse") {
+        isInspecting = true;
+        hero.classList.add("is-inspecting");
+      }
+    });
+
+    heroProteinAnchor.addEventListener("pointerleave", () => {
+      if (!isDragging) {
+        isInspecting = false;
+        hero.classList.remove("is-inspecting");
+      }
+    });
+
+    heroProteinAnchor.addEventListener("pointerdown", (e) => {
+      isDragging = true;
       isInspecting = true;
       hero.classList.add("is-inspecting");
+      heroProteinAnchor.classList.add("is-dragging", "has-interacted");
+      pointerStartX = e.clientX - dragX;
+      pointerStartY = e.clientY - dragY;
+      try {
+        heroProteinAnchor.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore if unsupported
+      }
     });
 
-    proteinHotspot.addEventListener("pointerleave", () => {
-      isInspecting = false;
-      hero.classList.remove("is-inspecting");
+    heroProteinAnchor.addEventListener("pointermove", (e) => {
+      if (!isDragging) return;
+      const rawX = e.clientX - pointerStartX;
+      const rawY = e.clientY - pointerStartY;
+      const maxPull = window.innerWidth <= 860 ? 52 : 64;
+      dragTargetX = rubberBand(rawX, maxPull);
+      dragTargetY = rubberBand(rawY, maxPull);
     });
+
+    const endDrag = (e) => {
+      if (!isDragging) return;
+      isDragging = false;
+      dragTargetX = 0;
+      dragTargetY = 0;
+      heroProteinAnchor.classList.remove("is-dragging");
+      if (e.pointerType !== "mouse") {
+        isInspecting = false;
+        hero.classList.remove("is-inspecting");
+      }
+      try {
+        heroProteinAnchor.releasePointerCapture(e.pointerId);
+      } catch {
+        // Ignore
+      }
+    };
+
+    heroProteinAnchor.addEventListener("pointerup", endDrag);
+    heroProteinAnchor.addEventListener("pointercancel", endDrag);
   }
 
   if (hero && heroStage && !prefersReducedMotion) {
@@ -79,7 +275,7 @@
     const MAX_SHIFT_Y = 5;
 
     hero.addEventListener("pointermove", (e) => {
-      if (e.pointerType !== "mouse") return;
+      if (e.pointerType !== "mouse" || window.innerWidth <= 860) return;
       const rect = hero.getBoundingClientRect();
       const nx = (e.clientX - rect.left) / rect.width - 0.5;
       const ny = (e.clientY - rect.top) / rect.height - 0.5;
@@ -107,38 +303,73 @@
 
       if (isHeroVisible) {
         elapsed += dt;
+        const isMobile = window.innerWidth <= 860;
 
         // Frame-rate-independent exponential smoothing
         const parallaxEase = 1 - Math.exp(-dt * 4.5);
         const scrollEase = 1 - Math.exp(-dt * 6.5);
-        const scaleEase = 1 - Math.exp(-dt * 5.0);
+        const scaleEase = 1 - Math.exp(-dt * 6.0);
 
-        currentX += (targetX - currentX) * parallaxEase;
-        currentY += (targetY - currentY) * parallaxEase;
-        currentScroll += (targetScroll - currentScroll) * scrollEase;
+        if (isMobile) {
+          currentX = 0;
+          currentY = 0;
+          currentScroll = 0;
+        } else {
+          currentX += (targetX - currentX) * parallaxEase;
+          currentY += (targetY - currentY) * parallaxEase;
+          currentScroll += (targetScroll - currentScroll) * scrollEase;
 
-        const targetScale = isInspecting ? 1.028 : 1;
+          heroStage.style.transform =
+            `translate3d(calc(-50% + ${currentX.toFixed(3)}px), calc(-50% + ${(currentY + currentScroll).toFixed(3)}px), 0) scale(1.018)`;
+        }
+
+        // Smooth under-damped spring physics for draggable movable protein
+        if (isDragging) {
+          const followEase = 1 - Math.exp(-dt * 18);
+          const prevX = dragX;
+          const prevY = dragY;
+          dragX += (dragTargetX - dragX) * followEase;
+          dragY += (dragTargetY - dragY) * followEase;
+          dragVelX = (dragX - prevX) / Math.max(dt, 0.008);
+          dragVelY = (dragY - prevY) / Math.max(dt, 0.008);
+        } else {
+          const stiffness = 115;
+          const damping = 13;
+          const ax = -stiffness * dragX - damping * dragVelX;
+          const ay = -stiffness * dragY - damping * dragVelY;
+          dragVelX += ax * dt;
+          dragVelY += ay * dt;
+          dragX += dragVelX * dt;
+          dragY += dragVelY * dt;
+          if (Math.abs(dragX) < 0.02 && Math.abs(dragVelX) < 0.05) { dragX = 0; dragVelX = 0; }
+          if (Math.abs(dragY) < 0.02 && Math.abs(dragVelY) < 0.05) { dragY = 0; dragVelY = 0; }
+        }
+
+        const targetScale = isDragging ? 1.055 : isInspecting ? 1.028 : 1;
         currentScale += (targetScale - currentScale) * scaleEase;
 
-        // Subtle scale buffer (1.018) keeps artwork edges seamless during parallax
-        heroStage.style.transform =
-          `translate3d(calc(-50% + ${currentX.toFixed(3)}px), calc(-50% + ${(currentY + currentScroll).toFixed(3)}px), 0) scale(1.018)`;
-
-        // Independent foreground depth offset on the ribbon protein anchor
+        // Position protein anchor (parallax + drag offset)
         if (heroProteinAnchor) {
-          const px = -currentX * 0.62;
-          const py = -currentY * 0.62;
+          const px = (isMobile ? 0 : -currentX * 0.62) + dragX;
+          const py = (isMobile ? 0 : -currentY * 0.62) + dragY;
           heroProteinAnchor.style.transform =
             `translate3d(calc(-50% + ${px.toFixed(3)}px), calc(-50% + ${py.toFixed(3)}px), 0)`;
         }
 
-        // Smooth continuous dual-frequency levitation on the ribbon protein itself
+        // Continuous organic levitation + responsive 3D perspective tilt when dragged
         if (heroProtein) {
-          const floatY = Math.sin(elapsed * 0.78) * 6.2;
-          const floatX = Math.cos(elapsed * 0.46) * 2.0;
+          const floatY = Math.sin(elapsed * 0.78) * 5.8;
+          const floatX = Math.cos(elapsed * 0.46) * 1.9;
           const floatRot = Math.sin(elapsed * 0.52) * 1.1;
+
+          const tiltY = dragX * 0.28;
+          const tiltX = -dragY * 0.28;
+
           heroProtein.style.transform =
-            `translate3d(${floatX.toFixed(3)}px, ${floatY.toFixed(3)}px, 0) rotate(${floatRot.toFixed(3)}deg) scale3d(${currentScale.toFixed(4)}, ${currentScale.toFixed(4)}, 1)`;
+            `translate3d(${floatX.toFixed(3)}px, ${floatY.toFixed(3)}px, 0) ` +
+            `rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) ` +
+            `rotateZ(${floatRot.toFixed(3)}deg) ` +
+            `scale3d(${currentScale.toFixed(4)}, ${currentScale.toFixed(4)}, 1)`;
         }
       }
 
@@ -149,7 +380,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     3. Silky Damped Magnetic Pull on Hero Buttons
+     4. Silky Damped Magnetic Pull on Hero Buttons (Desktop Pointer Only)
      ------------------------------------------------------------------------ */
   if (!prefersReducedMotion) {
     document.querySelectorAll(".magnetic").forEach((btn) => {
@@ -206,7 +437,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     4. Ambient Molecular Particle Field (Frame-Rate-Independent Canvas)
+     5. Ambient Molecular Particle Field (Theme-Aware & Frame-Rate Independent)
      ------------------------------------------------------------------------ */
   const canvas = document.getElementById("ambientCanvas");
   if (canvas && !prefersReducedMotion) {
@@ -216,8 +447,6 @@
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     let particles = [];
     let lastParticleTime = performance.now();
-
-    const PARTICLE_COUNT = 26;
 
     const resizeCanvas = () => {
       const rect = canvas.parentElement.getBoundingClientRect();
@@ -229,15 +458,16 @@
     };
 
     const seedParticles = () => {
-      particles = Array.from({ length: PARTICLE_COUNT }, () => ({
+      const count = window.innerWidth <= 860 ? 16 : 26;
+      particles = Array.from({ length: count }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
         vx: (Math.random() - 0.5) * 9,
         vy: (Math.random() - 0.5) * 8 - 1.8,
         r: 1 + Math.random() * 1.4,
-        baseAlpha: 0.08 + Math.random() * 0.13,
+        baseAlpha: 0.09 + Math.random() * 0.14,
         phase: Math.random() * Math.PI * 2,
-        isForest: Math.random() > 0.42,
+        isPrimary: Math.random() > 0.42,
       }));
     };
 
@@ -262,9 +492,9 @@
           const alpha = p.baseAlpha * (0.82 + 0.18 * Math.sin(p.phase));
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fillStyle = p.isForest
-            ? `rgba(15, 54, 38, ${alpha.toFixed(3)})`
-            : `rgba(88, 92, 86, ${(alpha * 0.85).toFixed(3)})`;
+          ctx.fillStyle = p.isPrimary
+            ? `rgba(${particleRGBPrimary}, ${alpha.toFixed(3)})`
+            : `rgba(${particleRGBSecondary}, ${(alpha * 0.85).toFixed(3)})`;
           ctx.fill();
 
           for (let j = i + 1; j < particles.length; j++) {
@@ -273,11 +503,11 @@
             const dy = p.y - q.y;
             const distSq = dx * dx + dy * dy;
             if (distSq < 13000) {
-              const lineAlpha = (1 - distSq / 13000) * 0.052;
+              const lineAlpha = (1 - distSq / 13000) * 0.06;
               ctx.beginPath();
               ctx.moveTo(p.x, p.y);
               ctx.lineTo(q.x, q.y);
-              ctx.strokeStyle = `rgba(15, 54, 38, ${lineAlpha.toFixed(4)})`;
+              ctx.strokeStyle = `rgba(${particleRGBPrimary}, ${lineAlpha.toFixed(4)})`;
               ctx.lineWidth = 0.7;
               ctx.stroke();
             }
@@ -307,7 +537,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     5. Scroll-Triggered Section Reveals
+     6. Scroll-Triggered Section Reveals
      ------------------------------------------------------------------------ */
   const revealItems = document.querySelectorAll(".scroll-reveal");
   if ("IntersectionObserver" in window && revealItems.length) {
@@ -329,7 +559,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     6. Get In Touch Modal
+     7. Get In Touch Modal
      ------------------------------------------------------------------------ */
   const modal = document.getElementById("accessModal");
   const modalClose = document.getElementById("modalClose");
