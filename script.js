@@ -14,7 +14,7 @@
                   ?clean=1 (hides the Style Lab pill for clean demos)
      ------------------------------------------------------------------------ */
   const VALID_THEMES = ["alabaster", "sage", "olive", "seagreen"];
-  const VALID_LENSES = ["reticle", "magnifier", "none"];
+  const VALID_LENSES = ["reticle", "magnifier", "lensclip", "none"];
   const VALID_HANDS = ["on", "off"];
 
   const styleLab = document.getElementById("styleLab");
@@ -73,7 +73,12 @@
 
     if (t && VALID_THEMES.includes(t)) root.dataset.theme = t;
     if (l && VALID_LENSES.includes(l)) root.dataset.lens = l;
-    if (h && VALID_HANDS.includes(h)) root.dataset.hands = h;
+    if (h && VALID_HANDS.includes(h)) {
+      root.dataset.hands = h;
+    } else if (window.innerWidth <= 1180) {
+      // Automatically load without hands on screens smaller than a standard laptop
+      root.dataset.hands = "off";
+    }
     if (clean === "1" && styleLab) styleLab.hidden = true;
 
     syncLabChips();
@@ -175,6 +180,7 @@
      ------------------------------------------------------------------------ */
   const hero = document.getElementById("hero");
   const heroStage = document.getElementById("heroStage");
+  const proteinLensViewport = document.getElementById("proteinLensViewport");
   const heroProteinAnchor = document.getElementById("heroProteinAnchor");
   const heroProtein = document.getElementById("heroProtein");
 
@@ -192,6 +198,7 @@
 
   let pointerStartX = 0;
   let pointerStartY = 0;
+  let activeDragTarget = null;
 
   const rubberBand = (val, limit) => {
     const sign = Math.sign(val);
@@ -199,64 +206,78 @@
     return sign * (limit * (1 - Math.exp(-abs / (limit * 1.15))));
   };
 
-  if (hero && heroProteinAnchor) {
-    heroProteinAnchor.addEventListener("pointerenter", (e) => {
+  const bindDragSurface = (el) => {
+    if (!hero || !el) return;
+
+    el.addEventListener("pointerenter", (e) => {
       if (e.pointerType === "mouse") {
         isInspecting = true;
         hero.classList.add("is-inspecting");
       }
     });
 
-    heroProteinAnchor.addEventListener("pointerleave", () => {
+    el.addEventListener("pointerleave", () => {
       if (!isDragging) {
         isInspecting = false;
         hero.classList.remove("is-inspecting");
       }
     });
 
-    heroProteinAnchor.addEventListener("pointerdown", (e) => {
+    el.addEventListener("pointerdown", (e) => {
+      if (isDragging) return;
       isDragging = true;
       isInspecting = true;
-      hero.classList.add("is-inspecting");
-      heroProteinAnchor.classList.add("is-dragging", "has-interacted");
+      activeDragTarget = el;
+      hero.classList.add("is-inspecting", "has-interacted");
+      heroProteinAnchor?.classList.add("is-dragging");
+      proteinLensViewport?.classList.add("is-dragging");
       pointerStartX = e.clientX - dragX;
       pointerStartY = e.clientY - dragY;
       try {
-        heroProteinAnchor.setPointerCapture(e.pointerId);
+        el.setPointerCapture(e.pointerId);
       } catch {
         // Ignore if unsupported
       }
     });
 
-    heroProteinAnchor.addEventListener("pointermove", (e) => {
-      if (!isDragging) return;
+    el.addEventListener("pointermove", (e) => {
+      if (!isDragging || activeDragTarget !== el) return;
       const rawX = e.clientX - pointerStartX;
       const rawY = e.clientY - pointerStartY;
-      const maxPull = window.innerWidth <= 860 ? 52 : 64;
+      const isClip = root.dataset.lens === "lensclip";
+      const isMobile = window.innerWidth <= 860;
+      const maxPull = isClip
+        ? (isMobile ? 115 : 155)
+        : (isMobile ? 52 : 64);
       dragTargetX = rubberBand(rawX, maxPull);
       dragTargetY = rubberBand(rawY, maxPull);
     });
 
     const endDrag = (e) => {
-      if (!isDragging) return;
+      if (!isDragging || activeDragTarget !== el) return;
       isDragging = false;
+      activeDragTarget = null;
       dragTargetX = 0;
       dragTargetY = 0;
-      heroProteinAnchor.classList.remove("is-dragging");
+      heroProteinAnchor?.classList.remove("is-dragging");
+      proteinLensViewport?.classList.remove("is-dragging");
       if (e.pointerType !== "mouse") {
         isInspecting = false;
         hero.classList.remove("is-inspecting");
       }
       try {
-        heroProteinAnchor.releasePointerCapture(e.pointerId);
+        el.releasePointerCapture(e.pointerId);
       } catch {
         // Ignore
       }
     };
 
-    heroProteinAnchor.addEventListener("pointerup", endDrag);
-    heroProteinAnchor.addEventListener("pointercancel", endDrag);
-  }
+    el.addEventListener("pointerup", endDrag);
+    el.addEventListener("pointercancel", endDrag);
+  };
+
+  bindDragSurface(heroProteinAnchor);
+  bindDragSurface(proteinLensViewport);
 
   if (hero && heroStage && !prefersReducedMotion) {
     let targetX = 0;
@@ -345,7 +366,13 @@
           if (Math.abs(dragY) < 0.02 && Math.abs(dragVelY) < 0.05) { dragY = 0; dragVelY = 0; }
         }
 
-        const targetScale = isDragging ? 1.055 : isInspecting ? 1.028 : 1;
+        const isClip = root.dataset.lens === "lensclip";
+        const baseScale = isClip ? 1.12 : 1;
+        const targetScale = isDragging
+          ? baseScale * 1.05
+          : isInspecting
+            ? baseScale * 1.028
+            : baseScale;
         currentScale += (targetScale - currentScale) * scaleEase;
 
         // Position protein anchor (parallax + drag offset)
@@ -362,8 +389,9 @@
           const floatX = Math.cos(elapsed * 0.46) * 1.9;
           const floatRot = Math.sin(elapsed * 0.52) * 1.1;
 
-          const tiltY = dragX * 0.28;
-          const tiltX = -dragY * 0.28;
+          const tiltFactor = isClip ? 0.14 : 0.28;
+          const tiltY = dragX * tiltFactor;
+          const tiltX = -dragY * tiltFactor;
 
           heroProtein.style.transform =
             `translate3d(${floatX.toFixed(3)}px, ${floatY.toFixed(3)}px, 0) ` +

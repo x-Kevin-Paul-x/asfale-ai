@@ -615,15 +615,42 @@ button {
   display: none;
 }
 
-/* Interactive Draggable Ribbon Protein */
+/* Circular Lens Viewport (aligned to exact inner magnifying glass aperture r=234px) */
+.protein-lens-viewport {
+  position: absolute;
+  left: 51.764%;
+  top: 47.343%;
+  width: 28.0%;
+  aspect-ratio: 1 / 1;
+  transform: translate3d(-50%, -50%, 0);
+  z-index: 4;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Clipped-to-Lens Mode: protein can ONLY be seen through the circular magnifying glass! */
+:root[data-lens="lensclip"] .protein-lens-viewport {
+  overflow: hidden;
+  border-radius: 50%;
+  clip-path: circle(50% at 50% 50%);
+  -webkit-clip-path: circle(50% at 50% 50%);
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+
+:root[data-lens="lensclip"] .protein-lens-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+/* Interactive Draggable Ribbon Protein (exact optical alignment inside the viewport) */
 .hero-protein-anchor {
   position: absolute;
-  left: 50.90%;
-  top: 46.23%;
-  width: 21.4%;
+  left: 46.93%;
+  top: 47.77%;
+  width: 76.43%;
   transform: translate3d(-50%, -50%, 0);
   will-change: transform;
-  z-index: 4;
   pointer-events: auto;
   cursor: grab;
   touch-action: none;
@@ -659,11 +686,28 @@ button {
   filter: var(--protein-filter-hover);
 }
 
-/* Subtle interactive hint beneath the movable protein */
+/* Front Glass Bezel & Glint Overlay (sits above clipped protein in lensclip mode) */
+.lens-front-rim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  color: var(--optic-color);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s var(--ease-expo), color 0.5s var(--ease-expo);
+}
+
+:root[data-lens="lensclip"] .lens-front-rim {
+  opacity: 1;
+}
+
+/* Subtle interactive hint cleanly below the circular optic */
 .drag-hint {
   position: absolute;
-  left: 50%;
-  top: calc(100% + 14px);
+  left: 51.764%;
+  top: 78.2%;
   transform: translateX(-50%);
   font-family: var(--font-mono);
   font-size: 0.62rem;
@@ -672,15 +716,16 @@ button {
   color: var(--ink-muted);
   white-space: nowrap;
   opacity: 0;
+  z-index: 6;
   pointer-events: none;
-  transition: opacity 0.45s var(--ease-expo), transform 0.45s var(--ease-expo);
+  transition: opacity 0.45s var(--ease-expo);
 }
 
-.hero-protein-anchor:hover .drag-hint {
+.hero.is-inspecting .drag-hint {
   opacity: 0.85;
 }
 
-.hero-protein-anchor.has-interacted .drag-hint {
+.hero.has-interacted .drag-hint {
   opacity: 0 !important;
 }
 
@@ -709,7 +754,8 @@ button {
   pointer-events: none;
 }
 
-:root[data-lens="magnifier"] .optic-reticle {
+:root[data-lens="magnifier"] .optic-reticle,
+:root[data-lens="lensclip"] .optic-reticle {
   opacity: 0;
   pointer-events: none;
 }
@@ -1584,8 +1630,33 @@ button {
 }
 
 /* ==========================================================================
-   Responsive & Dedicated Mobile Experience
+   Responsive & Dedicated Tablet / Mobile Experience
    ========================================================================== */
+
+/* Anything smaller than a standard laptop (< 1180px): load cleanly WITHOUT cropped hands */
+@media (max-width: 1180px) {
+  .hero-artwork {
+    display: none !important;
+  }
+
+  .reticle-ring-wrap {
+    mask: none !important;
+  }
+
+  .lab-group-hands {
+    display: none;
+  }
+
+  .hero {
+    align-items: center;
+    padding-top: 6rem;
+    padding-bottom: 5.5rem;
+  }
+
+  .hero-stage {
+    left: 62%;
+  }
+}
 
 @media (max-width: 1080px) {
   .brand-divider,
@@ -1616,11 +1687,6 @@ button {
 
   .mobile-toggle {
     display: flex;
-  }
-
-  /* Hide desktop-only Hands toggle on phone since mobile uses dedicated clean specimen layout */
-  .lab-group-hands {
-    display: none;
   }
 
   /* Clean vertical mobile hero: Interactive Protein + Optic on top, crisp Editorial Typography below */
@@ -1659,16 +1725,6 @@ button {
     transform: translate3d(-51.76%, -47.34%, 0) !important;
   }
 
-  /* Never show awkwardly cropped 16:9 hands on portrait phone screens */
-  .hero-artwork {
-    display: none !important;
-  }
-
-  /* Keep the full unbroken reticle ring on mobile */
-  .reticle-ring-wrap {
-    mask: none !important;
-  }
-
   /* Hide desktop-side SVG callouts on narrow screens */
   .reticle-telemetry {
     display: none;
@@ -1676,7 +1732,7 @@ button {
 
   .drag-hint {
     opacity: 0.72;
-    top: calc(100% + 54px);
+    top: 84%;
     font-size: 0.58rem;
   }
 
